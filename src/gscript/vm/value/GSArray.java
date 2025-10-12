@@ -2,7 +2,42 @@ package gscript.vm.value;
 
 import java.util.Vector;
 
+class Push extends GSNativeFunction {
+
+    public Push() {
+        super("push");
+    }
+
+    public GSValue call(GSObject object, Vector args) {
+        GSArray array = (GSArray) object;
+        if (args != null && args.size() > 0) {
+            GSValue value = (GSValue) args.elementAt(0);
+            array.setElement(array.length, value);
+            return GSBool.TRUE;
+        }
+        return GSBool.FALSE;
+    }
+}
+
+class Pop extends GSNativeFunction {
+
+    public Pop() {
+        super("pop");
+    }
+
+    public GSValue call(GSObject object, Vector args) {
+        GSArray array = (GSArray) object;
+        GSValue value = array.getElement(--array.length);
+        array.members.remove(String.valueOf(array.length));
+        return value;
+    }
+}
+
 public class GSArray extends GSObject {
+
+    private static final Push push = new Push();
+
+    private static final Pop pop = new Pop();
 
     public int length;
 
@@ -10,8 +45,8 @@ public class GSArray extends GSObject {
         length = 0;
         type = 7;
         setProperty("length", new GSInt(0));
-        setProperty("push", new Push());
-        setProperty("pop", new Pop());
+        setProperty("push", push);
+        setProperty("pop", pop);
     }
 
     public GSValue getElement(int index) {
@@ -76,34 +111,6 @@ public class GSArray extends GSObject {
             }
         }
         return booleans;
-    }
-
-    class Push extends GSNativeFunction {
-
-        public Push() {
-            super("push");
-        }
-
-        public GSValue call(Vector args) {
-            if (args != null && args.size() > 0) {
-                GSValue value = (GSValue) args.elementAt(0);
-                setElement(length, value);
-            }
-            return GSBool.FALSE;
-        }
-    }
-
-    class Pop extends GSNativeFunction {
-
-        public Pop() {
-            super("pop");
-        }
-
-        public GSValue call(Vector args) {
-            GSValue value = getElement(--length);
-            members.remove(String.valueOf(length));
-            return value;
-        }
     }
 
 }

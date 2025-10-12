@@ -23,7 +23,9 @@ public abstract class GSNativeFunction extends GSValue {
         print = "ƒ " + name + "() { [native code] }";
     }
 
-    public abstract GSValue call(Vector args);
+    public GSValue call(Vector args){
+        return GSNull.NULL;
+    };
 
     /**
      * 默认调用无this
