@@ -87,7 +87,7 @@ public class GSStr extends GSObject {
     }
 
     public float getFloatValue() {
-        return 1;
+        return Float.parseFloat(value);
     }
 
     public boolean getBoolean() {

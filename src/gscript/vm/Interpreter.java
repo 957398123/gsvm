@@ -1,5 +1,6 @@
 package gscript.vm;
 
+import gscript.vm.stdlib.ParseInt;
 import gscript.vm.stdlib.PrintFunction;
 import gscript.vm.value.*;
 
@@ -258,6 +259,7 @@ public class Interpreter {
      */
     private void registerStdlib() {
         setGlobalVariable("println", new PrintFunction());
+        setGlobalVariable("parseInt", new ParseInt());
     }
 
     /**
@@ -311,7 +313,7 @@ public class Interpreter {
                 String type = bytes[1];
                 if ("plus".equals(type)) {
                     GSValue v1 = runStack.pop();
-                    if (v1.type > 3 || v2.type > 3) {
+                    if (v1.type == 5 || v2.type == 5) {
                         String value = v1.getStringValue() + v2.getStringValue();
                         runStack.push(new GSStr(value));
                     } else {
@@ -323,31 +325,31 @@ public class Interpreter {
                     }
                 } else if ("minus".equals(type)) {
                     GSValue v1 = runStack.pop();
-                    if (v1.type < 3 && v2.type < 3) {
-                        runStack.push(new GSInt(v1.getIntValue() - v2.getIntValue()));
-                    } else {  // 提升为float
+                    if (v1.type == 3 || v2.type == 3) { // 提升为float
                         runStack.push(new GSFloat(v1.getFloatValue() - v2.getFloatValue()));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() - v2.getIntValue()));
                     }
                 } else if ("mul".equals(type)) {
                     GSValue v1 = runStack.pop();
-                    if (v1.type < 3 && v2.type < 3) {
-                        runStack.push(new GSInt(v1.getIntValue() * v2.getIntValue()));
-                    } else {  // 提升为float
+                    if (v1.type == 3 || v2.type == 3) {  // 提升为float
                         runStack.push(new GSFloat(v1.getFloatValue() * v2.getFloatValue()));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() * v2.getIntValue()));
                     }
                 } else if ("div".equals(type)) {
                     GSValue v1 = runStack.pop();
-                    if (v1.type < 3 && v2.type < 3) {
-                        runStack.push(new GSInt(v1.getIntValue() / v2.getIntValue()));
-                    } else {  // 提升为float
+                    if (v1.type == 3 || v2.type == 3) {  // 提升为float
                         runStack.push(new GSFloat(v1.getFloatValue() / v2.getFloatValue()));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() / v2.getIntValue()));
                     }
                 } else if ("modulo".equals(type)) {
                     GSValue v1 = runStack.pop();
-                    if (v1.type < 3 && v2.type < 3) {
-                        runStack.push(new GSInt(v1.getIntValue() % v2.getIntValue()));
-                    } else {  // 提升为float
+                    if (v1.type == 3 || v2.type == 3) {  // 提升为float
                         runStack.push(new GSFloat(v1.getFloatValue() % v2.getFloatValue()));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() % v2.getIntValue()));
                     }
                 } else if ("neg".equals(type)) {
                     if (v2.type == 3) {
@@ -387,10 +389,18 @@ public class Interpreter {
                 }
             } else if ("incr".equals(code)) {
                 GSValue v1 = runStack.pop();
-                runStack.push(new GSInt(v1.getIntValue() + 1));
+                if (v1.type == 3) {
+                    runStack.push(new GSFloat(v1.getFloatValue() + 1));
+                } else {
+                    runStack.push(new GSInt(v1.getIntValue() + 1));
+                }
             } else if ("decr".equals(codes)) {
                 GSValue v1 = runStack.pop();
-                runStack.push(new GSInt(v1.getIntValue() - 1));
+                if (v1.type == 3) {
+                    runStack.push(new GSFloat(v1.getFloatValue() - 1));
+                } else {
+                    runStack.push(new GSInt(v1.getIntValue() - 1));
+                }
             } else if ("getfield".equals(code)) {
                 GSObject obj = (GSObject) runStack.pop();
                 String name = bytes[1];
@@ -601,7 +611,7 @@ public class Interpreter {
                     switch (type) {
                         case 0x01: {
                             GSValue v1 = runStack.pop();
-                            if (v1.type > 3 || v2.type > 3) {
+                            if (v1.type == 5 || v2.type == 5) {
                                 String value = v1.getStringValue() + v2.getStringValue();
                                 runStack.push(new GSStr(value));
                             } else {
@@ -615,37 +625,37 @@ public class Interpreter {
                         }
                         case 0x02: {
                             GSValue v1 = runStack.pop();
-                            if (v1.type < 3 && v2.type < 3) {
-                                runStack.push(new GSInt(v1.getIntValue() - v2.getIntValue()));
-                            } else {  // 提升为float
+                            if (v1.type == 3 || v2.type == 3) { // 提升为float
                                 runStack.push(new GSFloat(v1.getFloatValue() - v2.getFloatValue()));
+                            } else {
+                                runStack.push(new GSInt(v1.getIntValue() - v2.getIntValue()));
                             }
                             break;
                         }
                         case 0x03: {
                             GSValue v1 = runStack.pop();
-                            if (v1.type < 3 && v2.type < 3) {
-                                runStack.push(new GSInt(v1.getIntValue() * v2.getIntValue()));
-                            } else {  // 提升为float
+                            if (v1.type == 3 || v2.type == 3) {  // 提升为float
                                 runStack.push(new GSFloat(v1.getFloatValue() * v2.getFloatValue()));
+                            } else {
+                                runStack.push(new GSInt(v1.getIntValue() * v2.getIntValue()));
                             }
                             break;
                         }
                         case 0x04: {
                             GSValue v1 = runStack.pop();
-                            if (v1.type < 3 && v2.type < 3) {
-                                runStack.push(new GSInt(v1.getIntValue() / v2.getIntValue()));
-                            } else {  // 提升为float
+                            if (v1.type == 3 || v2.type == 3) {  // 提升为float
                                 runStack.push(new GSFloat(v1.getFloatValue() / v2.getFloatValue()));
+                            } else {
+                                runStack.push(new GSInt(v1.getIntValue() / v2.getIntValue()));
                             }
                             break;
                         }
                         case 0x05: {
                             GSValue v1 = runStack.pop();
-                            if (v1.type < 3 && v2.type < 3) {
-                                runStack.push(new GSInt(v1.getIntValue() % v2.getIntValue()));
-                            } else {  // 提升为float
+                            if (v1.type == 3 || v2.type == 3) {  // 提升为float
                                 runStack.push(new GSFloat(v1.getFloatValue() % v2.getFloatValue()));
+                            } else {
+                                runStack.push(new GSInt(v1.getIntValue() % v2.getIntValue()));
                             }
                             break;
                         }
@@ -786,7 +796,11 @@ public class Interpreter {
                 }
                 case 0x09: {  // decr
                     GSValue v1 = runStack.pop();
-                    runStack.push(new GSInt(v1.getIntValue() - 1));
+                    if (v1.type == 3) {
+                        runStack.push(new GSFloat(v1.getFloatValue() - 1));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() - 1));
+                    }
                     break;
                 }
                 case 0x0A: {  // false_jump
@@ -838,7 +852,11 @@ public class Interpreter {
                 }
                 case 0x0F: {  // incr
                     GSValue v1 = runStack.pop();
-                    runStack.push(new GSInt(v1.getIntValue() + 1));
+                    if (v1.type == 3) {
+                        runStack.push(new GSFloat(v1.getFloatValue() + 1));
+                    } else {
+                        runStack.push(new GSInt(v1.getIntValue() + 1));
+                    }
                     break;
                 }
                 case 0x10: {  // invoke
@@ -1053,6 +1071,7 @@ public class Interpreter {
 
     /**
      * 供外部环境调用脚本函数
+     *
      * @param fun
      * @param args
      */
